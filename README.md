@@ -13,4 +13,4 @@ Gunakan Node.js 22.12+ atau 24. Jalankan `npm ci`, lalu `npm run dev`. Jalankan 
 - Data produk dan tautan demo ada di `src/data/projects.ts`.
 - Urutan tampilan dan narasi studi kasus ada di `src/stories.ts`. Cocokkan setiap slug dengan data produk. Alamat detail mengikuti pola `/projects/:slug`.
 - Tangkapan layar dan ikon berada di `public/images`. Flowly memakai ikon sampai tangkapan layar dan demo publik tersedia.
-- Ilustrasi Semeru dibuat dengan bantuan AI untuk situs ini. GSAP dan ScrollTrigger hanya dimuat pada layar lebar ketika pengunjung mengizinkan animasi.
+- Ilustrasi Semeru dibuat dengan bantuan AI untuk situs ini. GSAP dan ScrollTrigger menggerakkan lanskap dan teks. Lenis menangani roda mouse pada perangkat dengan penunjuk presisi. Gulir sentuh tetap mengikuti perilaku perangkat. React Router menggunakan View Transitions untuk menghubungkan gambar galeri dengan studi kasus. Pengaturan pengurangan gerakan sistem menonaktifkan animasi.

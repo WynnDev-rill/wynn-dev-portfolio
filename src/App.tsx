@@ -1,5 +1,13 @@
+import { useScene, useScrolling, useGallery, jump } from "./motion";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { Link, Routes, Route, useLocation, useParams } from "react-router-dom";
+import {
+  Link,
+  Outlet,
+  useLocation,
+  useParams,
+  useNavigationType,
+  useViewTransitionState,
+} from "react-router-dom";
 import {
   ArrowUpRight,
   ArrowDown,
@@ -40,6 +48,7 @@ function Location() {
 }
 function Header() {
   const [open, set] = useState(false);
+  const home = useLocation().pathname === "/";
   return (
     <header
       className="wrap"
@@ -55,8 +64,20 @@ function Header() {
         Wynn Dev
       </Link>
       <nav id="nav" className={open ? "open" : ""} onClick={() => set(false)}>
-        <Link to="/#projects">Proyek</Link>
-        <Link to="/#about">Tentang</Link>
+        {home ? (
+          <a href="#projects">Proyek</a>
+        ) : (
+          <Link viewTransition to="/#projects">
+            Proyek
+          </Link>
+        )}
+        {home ? (
+          <a href="#about">Tentang</a>
+        ) : (
+          <Link viewTransition to="/#about">
+            Tentang
+          </Link>
+        )}
         <a href="#contact">Kontak</a>
       </nav>
       <a className="git" href={github}>
@@ -76,8 +97,13 @@ function Header() {
   );
 }
 function Art({ p }: { p: Project }) {
+  const shared = useViewTransitionState("/projects/" + p.slug);
   return (
-    <div className={"art " + p.slug} aria-hidden="true">
+    <div
+      style={{ viewTransitionName: shared ? "art-" + p.slug : undefined }}
+      className={"art " + p.slug}
+      aria-hidden="true"
+    >
       {p.screenshot ? (
         <div className="device">
           <img
@@ -102,11 +128,19 @@ function Gallery() {
       return false;
     }
   });
+  useGallery(list);
   return (
     <section id="projects" className="wrap">
       <div className="sectionTitle">
-        <h2>
-          Proyek pilihan<sup>06</sup>
+        <h2 aria-label="Proyek pilihan">
+          <span aria-hidden="true">
+            {"Proyek pilihan".split("").map((letter, i) => (
+              <span className="glyph" key={i}>
+                {letter === " " ? " " : letter}
+              </span>
+            ))}
+          </span>
+          <sup aria-hidden="true">06</sup>
         </h2>
         <div className="switch">
           {[SquaresFour, List].map((Icon, i) => (
@@ -130,7 +164,13 @@ function Gallery() {
       </div>
       <div className={list ? "rows" : "grid"}>
         {works.map((p) => (
-          <Link className="project" key={p.slug} to={"/projects/" + p.slug}>
+          <Link
+            viewTransition
+            id={"work-" + p.slug}
+            className="project"
+            key={p.slug}
+            to={"/projects/" + p.slug}
+          >
             {!list && <Art p={p} />}
             <div className="caption">
               <img width="44" height="44" src={p.icon} alt="" />
@@ -146,42 +186,30 @@ function Gallery() {
     </section>
   );
 }
-function Home() {
+let opened = false;
+export function Home() {
+  const [intro] = useState(() => !opened && !window.location.hash);
   useEffect(() => {
-    const media = matchMedia(
-      "(prefers-reduced-motion: no-preference) and (min-width: 800px)",
-    );
-    if (!media.matches) return;
-    let active = true,
-      cleanup = () => {};
-    Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
-      ([{ gsap }, { ScrollTrigger }]) => {
-        if (!active) return;
-        gsap.registerPlugin(ScrollTrigger);
-        const mm = gsap.matchMedia();
-        mm.add(media.media, () => {
-          gsap.to(".land", {
-            yPercent: 9,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".hero",
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          });
-        });
-        cleanup = () => mm.revert();
-      },
-    );
-    return () => {
-      active = false;
-      cleanup();
-    };
+    opened = true;
   }, []);
   return (
     <>
-      <section className="hero">
+      {intro && (
+        <div className="opening" aria-hidden="true">
+          <svg viewBox="0 0 132 86" width="132" height="86">
+            <path
+              d="M10 10L33 75L56 10L79 75L102 10"
+              fill="none"
+              stroke="white"
+              strokeWidth="14"
+              strokeLinejoin="round"
+              pathLength="1"
+            />
+            <circle cx="118" cy="74" r="8" fill="#ff5919" />
+          </svg>
+        </div>
+      )}
+      <section className={intro ? "hero entering" : "hero"}>
         <img
           className="land"
           fetchPriority="high"
@@ -193,9 +221,10 @@ function Home() {
             <i /> Halo, saya Wynn
           </div>
           <h1>
-            Full-stack
-            <br />
-            Developer<span>.</span>
+            <span className="headline">Full-stack</span>{" "}
+            <span className="headline">
+              Developer<span>.</span>
+            </span>
           </h1>
           <p>
             Pengembang otodidak dari Jawa Timur. Saya merancang dan membangun
@@ -237,7 +266,7 @@ function Home() {
     </>
   );
 }
-function Details() {
+export function Details() {
   const p = projectBySlug.get(useParams().slug || "");
   if (!p)
     return (
@@ -252,7 +281,12 @@ function Details() {
   const next = works[(works.indexOf(p) + 1) % works.length];
   return (
     <article className="wrap detail">
-      <Link className="talk" to="/#projects">
+      <Link
+        viewTransition
+        className="talk"
+        to="/#projects"
+        state={{ fromProject: p.slug }}
+      >
         <ArrowLeft /> Semua proyek
       </Link>
       <div className="case">
@@ -290,7 +324,7 @@ function Details() {
           )}
         </div>
       </div>
-      <Link className="next" to={"/projects/" + next.slug}>
+      <Link viewTransition className="next" to={"/projects/" + next.slug}>
         Proyek berikutnya <strong>{next.name} ↗</strong>
       </Link>
     </article>
@@ -335,8 +369,19 @@ function Footer() {
     </footer>
   );
 }
+const positions = new Map<string, number>();
 export function App() {
-  const { pathname, hash, key } = useLocation();
+  const { pathname, hash, key, state } = useLocation();
+  const action = useNavigationType();
+  useScrolling();
+  useScene(pathname);
+  useLayoutEffect(() => {
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    return () => {
+      history.scrollRestoration = previous;
+    };
+  }, []);
   useLayoutEffect(() => {
     document.title =
       pathname === "/"
@@ -344,9 +389,30 @@ export function App() {
         : (projectBySlug.get(pathname.split("/").pop()!)?.name ||
             "Halaman tidak ditemukan") + " — Wynn Dev";
     const target = document.getElementById(hash.slice(1) || "top");
-    if (target) target.scrollIntoView({ behavior: "instant" });
+    const work =
+      state?.fromProject &&
+      document.getElementById("work-" + state.fromProject);
+    const saved = action === "POP" ? positions.get(key) : undefined;
+    if (saved !== undefined) jump(saved);
+    else if (work)
+      jump(
+        Math.max(
+          0,
+          scrollY +
+            work.getBoundingClientRect().top -
+            Math.max(20, (innerHeight - work.offsetHeight) / 2),
+        ),
+      );
+    else if (target) jump(scrollY + target.getBoundingClientRect().top);
     if (!hash) document.querySelector("main")?.focus({ preventScroll: true });
-  }, [pathname, hash, key]);
+    else if (work) work.focus({ preventScroll: true });
+    const save = () => positions.set(key, scrollY);
+    window.addEventListener("scroll", save, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", save);
+      if (positions.size > 50) positions.delete(positions.keys().next().value!);
+    };
+  }, [pathname, hash, key, state, action]);
   return (
     <div id="top">
       <a className="skip" href="#main">
@@ -354,11 +420,7 @@ export function App() {
       </a>
       <Header key={key} />
       <main id="main" tabIndex={-1}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/projects/:slug" element={<Details />} />
-          <Route path="*" element={<Details />} />
-        </Routes>
+        <Outlet />
       </main>
       <Footer />
     </div>

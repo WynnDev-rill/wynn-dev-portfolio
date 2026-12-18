@@ -420,13 +420,13 @@ footer h2 {
 }
 .case {
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
+  grid-template-columns: 1fr 1.35fr;
   align-items: center;
   gap: 4%;
   margin: 48px 0 80px;
 }
 .case h1 {
-  font-size: clamp(62px, 6.2vw, 126px);
+  font-size: clamp(48px, 5.55vw, 105px);
   overflow-wrap: anywhere;
 }
 .case .device {
@@ -668,5 +668,241 @@ aside h3 {
       black 88%,
       transparent 98%
     );
+  }
+}
+
+/* Choreography follows the orange disc in the landscape. */
+.opening {
+  display: none;
+}
+.intro .headline {
+  transform: translateX(var(--shift, 0%));
+  display: block;
+  color: inherit;
+  width: fit-content;
+}
+.glyph {
+  display: inline-block;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sun {
+  from {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.22);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes liftCurtain {
+  0%,
+  49% {
+    clip-path: inset(0);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes rise {
+  from {
+    translate: 0 32px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes typeset {
+  from {
+    clip-path: inset(-15% -10% 115% -10%);
+    translate: 0 48%;
+    rotate: 3deg;
+  }
+  to {
+    clip-path: inset(-15% -10% -25% -10%);
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes panorama {
+  from {
+    clip-path: circle(0% at 75% 38%);
+  }
+  to {
+    clip-path: circle(110% at 75% 38%);
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes exitPage {
+  to {
+    translate: 0 -7%;
+    filter: brightness(0.68);
+  }
+}
+@keyframes openMenu {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0 round 16px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 round 16px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  html.lenis {
+    scroll-behavior: smooth !important;
+  }
+  .opening {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #0d1f47;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    animation: liftCurtain 1.05s cubic-bezier(0.72, 0, 0.18, 1) forwards;
+  }
+  .opening path {
+    stroke-dasharray: 1;
+    animation: draw 0.5s cubic-bezier(0.56, 0.02, 0.24, 1) both;
+  }
+  .opening circle {
+    transform-origin: 118px 74px;
+    animation: sun 0.23s 0.34s both;
+  }
+  .entering .headline {
+    animation: typeset 0.78s 0.63s cubic-bezier(0.18, 0.75, 0.18, 1) backwards;
+    transform-origin: left;
+  }
+  .entering .headline:last-child {
+    animation-delay: 0.71s;
+  }
+  .entering .land {
+    animation: panorama 1.12s 0.56s cubic-bezier(0.2, 0.75, 0.22, 1) backwards;
+    transform-origin: 75% 38%;
+  }
+  .entering .hello,
+  .entering p,
+  .entering .actions {
+    animation: rise 0.62s 0.78s ease-out backwards;
+  }
+  .entering .actions {
+    animation-delay: 0.88s;
+  }
+  .entering .hello {
+    animation-delay: 0.67s;
+  }
+  .case h1 {
+    animation: rise 0.75s cubic-bezier(0.2, 0.75, 0.2, 1) backwards;
+  }
+  nav.open {
+    animation: openMenu 0.36s cubic-bezier(0.2, 0.8, 0.18, 1) both;
+  }
+  nav.open a {
+    animation: rise 0.32s ease-out backwards;
+  }
+  nav.open a:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  nav.open a:nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.72s;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.16, 1);
+  }
+  ::view-transition-old(root) {
+    animation: exitPage 0.68s cubic-bezier(0.65, 0, 0.16, 1) both;
+  }
+  ::view-transition-new(root) {
+    animation: wipe 0.68s cubic-bezier(0.65, 0, 0.16, 1) both;
+  }
+  ::view-transition-image-pair(*) {
+    isolation: isolate;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.68s;
+  }
+  ::view-transition-group(root) {
+    z-index: 0;
+  }
+  ::view-transition-group(*) {
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .caption svg,
+    .talk svg,
+    .git svg,
+    .next strong,
+    .primary svg {
+      transition: transform 0.36s cubic-bezier(0.22, 0.8, 0.2, 1);
+    }
+    .project:hover .caption svg,
+    .talk:hover svg,
+    .git:hover svg,
+    .next:hover strong {
+      transform: translate(4px, -4px);
+    }
+    .primary:hover svg {
+      transform: scale(1.2) rotate(-12deg);
+    }
+    nav a {
+      position: relative;
+    }
+    nav a:after {
+      content: "";
+      position: absolute;
+      inset: auto 0 8px;
+      height: 2px;
+      background: var(--fire);
+      transform: scaleX(0);
+      transform-origin: 0;
+      transition: transform 0.35s ease;
+    }
+    nav a:hover:after {
+      transform: scaleX(1);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 800px) {
+  .case .art {
+    margin-inline: calc(var(--pad) * -0.6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports not (view-transition-name: card) {
+    .case .art {
+      animation: wipe 0.52s cubic-bezier(0.22, 0.8, 0.2, 1) both;
+    }
   }
 }
