@@ -1,37 +1,16 @@
-# Wynn Dev Portfolio
+# Wynn Dev
 
-Portfolio interaktif untuk enam aplikasi Android/web buatan Wynn: My Library, ShuffleFit Pro, Aster Journal, Flowly, HabitVerse, dan MemoCard.
+Portofolio berbahasa Indonesia untuk enam aplikasi web dan Android. Dibangun dengan React, TypeScript, Vite dan React Router.
 
-## Prinsip visual
+[Produksi](https://wynn-dev-portfolio.vercel.app)
 
-- Satu circular animation engine berbasis React Three Fiber sebagai pusat pengalaman.
-- Objek, warna, ring, partikel, dan wireframe berubah mengikuti proyek aktif.
-- Animasi UI tetap memakai Framer Motion dan CSS.
-- WebGL dimuat secara lazy, DPR dibatasi, partikel menyesuaikan perangkat, dan tersedia mode ringan/reduced motion.
-- Detail proyek tetap dapat dibaca penuh tanpa WebGL.
+## Pengembangan
 
-## Data proyek
+Gunakan Node.js 22.12+ atau 24. Jalankan `npm ci`, lalu `npm run dev`. Jalankan `npm run typecheck` dan `npm run build` sebelum merilis ke Vercel.
 
-Konten portfolio diaudit dari repository, konfigurasi Capacitor/Expo, route aplikasi, deployment produksi Vercel, dan tampilan aplikasi yang sedang live. Repository aplikasi tidak diubah.
+## Konten
 
-| Produk | Source utama | Demo |
-| --- | --- | --- |
-| My Library | `thematic-bibliotheca` | `thematic-bibliotheca.vercel.app` |
-| ShuffleFit Pro | `gerak-cerdas-pro` | `gerak-cerdas-pro.vercel.app` |
-| Aster Journal | `Aster-Journal` + web companion `jurnal-bintang` | `jurnal-bintang.vercel.app` |
-| Flowly | `flowly-mindful-missions` | Tidak ditautkan sementara karena public build belum memuat bundle |
-| HabitVerse | `habitverse-companion` | `habitverse-companion.vercel.app` |
-| MemoCard | `memory-lane` | `memory-lane-three-ashy.vercel.app` |
-
-## Development
-
-```bash
-npm install
-npm run dev
-npm run typecheck
-npm run build
-```
-
-## Deployment discipline
-
-Perubahan divalidasi lokal dan melalui GitHub Actions. Deployment Vercel dibuat setelah paket perubahan selesai, sehingga tidak diperlukan preview deployment untuk setiap commit kecil.
+- Data produk dan tautan demo ada di `src/data/projects.ts`.
+- Urutan tampilan dan narasi studi kasus ada di `src/stories.ts`. Cocokkan setiap slug dengan data produk. Alamat detail mengikuti pola `/projects/:slug`.
+- Tangkapan layar dan ikon berada di `public/images`. Flowly memakai ikon sampai tangkapan layar dan demo publik tersedia.
+- Ilustrasi Semeru dibuat dengan bantuan AI untuk situs ini. GSAP dan ScrollTrigger hanya dimuat pada layar lebar ketika pengunjung mengizinkan animasi.
